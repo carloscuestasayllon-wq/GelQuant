@@ -1,104 +1,104 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GelQuant — Gel Image Quantification</title>
-<meta name="description" content="Cuantificación reproducible de manchas de gel mediante ROI de tamaño fijo. Análisis local, sin conexión.">
+<meta name="description" content="Reproducible gel spot quantification with fixed-size ROIs. Local, offline analysis.">
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
 <header class="top">
-  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>Gel<span>Quant</span></h1><p data-i18n="subtitle">Cuantificación de imágenes de gel</p></div></div>
-  <div class="top-actions"><span class="version">v0.1.0</span><select id="lang" aria-label="Language"><option value="es">Español</option><option value="en">English</option></select><button id="guideBtn" class="ghost" data-i18n="instructions">Instrucciones</button></div>
+  <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i></div><div><h1>Gel<span>Quant</span></h1><p data-i18n="subtitle">Gel image quantification</p></div></div>
+  <div class="top-actions"><select id="lang" aria-label="Language" data-i18n-aria="languageLabel"><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="it">Italiano</option><option value="fr">Français</option><option value="zh">简体中文</option></select><button id="guideBtn" class="ghost" data-i18n="instructions">Instructions</button></div>
 </header>
 <main>
- <div class="heading"><div><h2 data-i18n="workspace">Análisis de geles</h2><p data-i18n="lead">ROI completa, misma geometría para todas las manchas de cada imagen.</p></div><div class="local-note"><span class="dot"></span><span data-i18n="local">Procesamiento local · Sin subida de archivos</span></div></div>
+ <div class="heading"><div><h2 data-i18n="workspace">Gel analysis</h2></div><div class="local-note"><span class="dot"></span><span data-i18n="local">Local processing · No file uploads</span></div></div>
  <div class="workspace">
   <aside class="panel side">
-   <div class="sectionhead"><h3 data-i18n="images">Imágenes</h3><span class="count" id="imageCount">0</span></div>
-   <label class="upload" id="dropZone" tabindex="0"><span class="upload-icon" aria-hidden="true">＋</span><strong data-i18n="upload">Cargar imágenes</strong><small>PNG · JPEG · WebP</small><input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden></label>
+   <div class="sectionhead"><h3 data-i18n="images">Images</h3><span class="count" id="imageCount">0</span></div>
+   <label class="upload" id="dropZone" tabindex="0"><span class="upload-icon" aria-hidden="true">＋</span><strong data-i18n="upload">Load images</strong><small>PNG · JPEG · WebP</small><input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" multiple hidden></label>
    <div id="imageList" class="images"></div>
-   <label class="field" for="exposure"><span data-i18n="exposure">Exposición (s), opcional</span><input id="exposure" type="number" min="0" step="any" placeholder="6" disabled></label>
-   <div class="subtle" id="imageInfo" data-i18n="noImage">Ninguna imagen cargada</div>
-   <div class="session-actions"><button id="saveSession" class="secondary" data-i18n="saveSession" disabled>Guardar sesión</button><button id="loadSession" class="secondary" data-i18n="loadSession">Abrir sesión</button><input id="sessionInput" type="file" accept=".json,application/json" hidden></div>
+   <label class="field" for="exposure"><span data-i18n="exposure">Exposure (s), optional</span><input id="exposure" type="number" min="0" step="any" placeholder="6" disabled></label>
+   <div class="subtle" id="imageInfo" data-i18n="noImage">No image loaded</div>
+   <div class="session-actions"><button id="saveSession" class="secondary" data-i18n="saveSession" disabled>Save session</button><button id="loadSession" class="secondary" data-i18n="loadSession">Open session</button><input id="sessionInput" type="file" accept=".json,application/json" hidden></div>
    <hr>
-   <h3 data-i18n="settings">Ajustes de lectura</h3>
+   <h3 data-i18n="settings">Readout settings</h3>
    <div class="form">
-    <label class="field"><span data-i18n="polarity">Polaridad</span><select id="polarity"><option value="dark" data-i18n="dark">Manchas oscuras</option><option value="bright" data-i18n="bright">Manchas brillantes</option></select></label>
-    <label class="field"><span data-i18n="channel">Canal</span><select id="channel"><option value="gray" data-i18n="gray">Escala de grises</option><option value="r" data-i18n="red">Rojo</option><option value="g" data-i18n="green">Verde</option><option value="b" data-i18n="blue">Azul</option></select></label>
-    <label class="field"><span data-i18n="background">Fondo</span><select id="backgroundMode"><option value="pair" data-i18n="pairBg">Local compartido por pareja</option><option value="local" data-i18n="localBg">Local individual</option><option value="manual" data-i18n="manualBg">Manual común de la imagen</option><option value="none" data-i18n="noBg">Sin corrección</option></select></label>
-    <div id="localBgFields" class="grid2"><label class="field"><span data-i18n="gap">Separación (px)</span><input id="gap" type="number" min="0" max="10000" value="3"></label><label class="field"><span data-i18n="height">Altura fondo (px)</span><input id="bgHeight" type="number" min="1" max="10000" value="6"></label></div>
-    <div class="bg-actions" id="manualBgFields" hidden><button id="drawBg" class="secondary" data-i18n="addBg">Añadir fondo manual</button><button id="clearBg" class="secondary" data-i18n="clearBg">Borrar fondos</button><small id="bgCount"></small></div>
-    <label class="check"><input type="checkbox" id="showBg" checked><span data-i18n="showBg">Mostrar fondos</span></label>
-    <small data-i18n="settingsNote">El fondo local se toma en franjas superior e inferior, excluyendo todas las ROIs.</small>
+    <label class="field"><span data-i18n="polarity">Polarity</span><select id="polarity"><option value="dark" data-i18n="dark">Dark spots</option><option value="bright" data-i18n="bright">Bright spots</option></select></label>
+    <label class="field"><span data-i18n="channel">Channel</span><select id="channel"><option value="gray" data-i18n="gray">Grayscale</option><option value="r" data-i18n="red">Red</option><option value="g" data-i18n="green">Green</option><option value="b" data-i18n="blue">Blue</option></select></label>
+    <label class="field"><span data-i18n="background">Background</span><select id="backgroundMode"><option value="pair" data-i18n="pairBg">Shared local background per pair</option><option value="local" data-i18n="localBg">Individual local background</option><option value="manual" data-i18n="manualBg">Manual shared image background</option><option value="none" data-i18n="noBg">No correction</option></select></label>
+    <div id="localBgFields" class="grid2"><label class="field"><span data-i18n="gap">Gap (px)</span><input id="gap" type="number" min="0" max="10000" value="3"></label><label class="field"><span data-i18n="height">Background height (px)</span><input id="bgHeight" type="number" min="1" max="10000" value="6"></label></div>
+    <div class="bg-actions" id="manualBgFields" hidden><button id="drawBg" class="secondary" data-i18n="addBg">Add manual background</button><button id="clearBg" class="secondary" data-i18n="clearBg">Clear backgrounds</button><small id="bgCount"></small></div>
+    <label class="check"><input type="checkbox" id="showBg" checked><span data-i18n="showBg">Show backgrounds</span></label>
+    <small data-i18n="settingsNote">Local background uses upper and lower strips, excluding all spot ROIs.</small>
    </div>
   </aside>
-  <section class="panel viewer" aria-label="Image workspace">
-   <div class="sectionhead"><div><h3 data-i18n="roiCanvas">Selección de manchas</h3><small id="activeImgName" data-i18n="noImage">Ninguna imagen cargada</small></div><span class="size-badge" id="templateBadge" data-i18n="noTemplate">Sin ROI de referencia</span></div>
-   <div class="step" id="workflowPrompt" role="status" data-i18n="stepUpload">Carga una imagen para empezar.</div>
-   <div class="toolbar" aria-label="ROI tools">
-    <button id="draw" data-mode="draw" class="mode active" data-i18n="draw" disabled>Dibujar ROI mayor</button>
-    <button id="place" data-mode="place" class="mode" data-i18n="place" disabled>Colocar copias</button>
-    <button id="move" data-mode="move" class="mode" data-i18n="move" disabled>Mover / seleccionar</button>
-    <button id="pan" data-mode="pan" class="mode" data-i18n="pan" disabled>Desplazar</button>
+  <section class="panel viewer" aria-label="Image workspace" data-i18n-aria="roiCanvas">
+   <div class="sectionhead"><div><h3 data-i18n="roiCanvas">Spot selection</h3><small id="activeImgName" data-i18n="noImage">No image loaded</small></div><span class="size-badge" id="templateBadge" data-i18n="noTemplate">No reference ROI</span></div>
+   <div class="step" id="workflowPrompt" role="status" data-i18n="stepUpload">Load an image to start.</div>
+   <div class="toolbar" aria-label="ROI tools" data-i18n-aria="roiTools">
+    <button id="draw" data-mode="draw" class="mode active" data-i18n="draw" disabled>Draw largest ROI</button>
+    <button id="place" data-mode="place" class="mode" data-i18n="place" disabled>Place copies</button>
+    <button id="move" data-mode="move" class="mode" data-i18n="move" disabled>Move / select</button>
+    <button id="pan" data-mode="pan" class="mode" data-i18n="pan" disabled>Pan</button>
    </div>
    <div class="template-controls">
-     <div class="size-controls"><label><span data-i18n="width">Ancho (px)</span><input id="roiWidth" min="2" type="number" disabled></label><label><span data-i18n="roiHeight">Alto (px)</span><input id="roiHeight" min="2" type="number" disabled></label><button id="resizeAll" class="secondary" data-i18n="resizeAll" disabled>Aplicar a todas</button></div>
-     <div class="batch-controls"><label><span data-i18n="rowCount">Manchas en fila (total)</span><input id="batchCount" type="number" min="2" max="60" value="8" disabled></label><button id="batch" class="secondary" data-i18n="batch" disabled>Distribuir fila</button></div>
-     <button id="reuseSize" class="text-btn" data-i18n="reuseSize" disabled>Reutilizar tamaño de otra imagen</button>
+     <div class="size-controls"><label><span data-i18n="width">Width (px)</span><input id="roiWidth" min="2" type="number" disabled></label><label><span data-i18n="roiHeight">Height (px)</span><input id="roiHeight" min="2" type="number" disabled></label><button id="resizeAll" class="secondary" data-i18n="resizeAll" disabled>Apply to all</button></div>
+     <div class="batch-controls"><label><span data-i18n="rowCount">Spots in row (total)</span><input id="batchCount" type="number" min="2" max="60" value="8" disabled></label><button id="batch" class="secondary" data-i18n="batch" disabled>Distribute row</button></div>
+     <button id="reuseSize" class="text-btn" data-i18n="reuseSize" disabled>Reuse size from another image</button>
    </div>
-   <div class="zoom-toolbar"><button id="zoomOut" aria-label="Zoom out" disabled>−</button><button id="zoomIn" aria-label="Zoom in" disabled>+</button><button id="fit" data-i18n="fit" disabled>Ajustar</button><input type="range" id="zoom" min="1" max="8" step=".1" value="1" aria-label="Zoom" disabled><span id="zoomLabel">100%</span></div>
+   <div class="zoom-toolbar"><button id="zoomOut" aria-label="Zoom out" data-i18n-aria="zoomOutLabel" disabled>−</button><button id="zoomIn" aria-label="Zoom in" data-i18n-aria="zoomInLabel" disabled>+</button><button id="fit" data-i18n="fit" disabled>Fit</button><input type="range" id="zoom" min="1" max="8" step=".1" value="1" aria-label="Zoom" data-i18n-aria="zoomLabel" disabled><span id="zoomLabel">100%</span></div>
    <div class="stage" id="stage">
-    <div id="empty" class="empty"><div class="empty-gel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong data-i18n="emptyTitle">Carga un gel para cuantificarlo</strong><p data-i18n="emptyText">Arrastra una imagen o utiliza Cargar imágenes.</p></div>
-    <div id="canvasWrap" class="canvas-wrap" hidden><canvas id="canvas" tabindex="0" aria-label="Gel image and ROI annotations"></canvas></div>
+    <div id="empty" class="empty"><div class="empty-gel" aria-hidden="true"><i></i><i></i><i></i><i></i></div><strong data-i18n="emptyTitle">Load a gel to quantify</strong><p data-i18n="emptyText">Drag an image here or use Load images.</p></div>
+    <div id="canvasWrap" class="canvas-wrap" hidden><canvas id="canvas" tabindex="0" aria-label="Gel image and ROI annotations" data-i18n-aria="canvasLabel"></canvas></div>
    </div>
-   <div class="viewer-foot"><div class="legend"><span><i class="stock"></i><span data-i18n="stock">Stock</span></span><span><i class="super"></i><span data-i18n="super">Sobrenadante</span></span><span><i class="other"></i><span data-i18n="other">Otra</span></span><span><i class="bg"></i><span data-i18n="bgKey">Fondo</span></span></div><span id="roiCount">0 ROI</span></div>
-   <div class="viewer-actions"><button id="undo" class="secondary" data-i18n="undo" disabled>Deshacer</button><button id="deleteRoi" class="secondary" data-i18n="deleteRoi" disabled>Eliminar ROI</button><button id="resetRois" class="text-btn danger" data-i18n="resetRois" disabled>Reiniciar ROIs</button><button id="annotated" class="secondary" data-i18n="annotated" disabled>Exportar imagen</button></div>
+   <div class="viewer-foot"><div class="legend"><span><i class="stock"></i><span data-i18n="stock">Stock</span></span><span><i class="super"></i><span data-i18n="super">Supernatant</span></span><span><i class="other"></i><span data-i18n="other">Other</span></span><span><i class="bg"></i><span data-i18n="bgKey">Background</span></span></div><span id="roiCount">0 ROI</span></div>
+   <div class="viewer-actions"><button id="undo" class="secondary" data-i18n="undo" disabled>Undo</button><button id="deleteRoi" class="secondary" data-i18n="deleteRoi" disabled>Delete ROI</button><button id="resetRois" class="text-btn danger" data-i18n="resetRois" disabled>Reset ROIs</button><button id="annotated" class="secondary" data-i18n="annotated" disabled>Export image</button></div>
    <p class="status" id="status" role="status"></p>
   </section>
   <aside class="panel selected">
-   <div class="sectionhead"><h3 data-i18n="selected">Mancha seleccionada</h3><span id="selectedId" class="count">—</span></div>
+   <div class="sectionhead"><h3 data-i18n="selected">Selected spot</h3><span id="selectedId" class="count">—</span></div>
    <div class="form">
-    <label class="field"><span data-i18n="label">Nombre de la mancha</span><input id="spotLabel" type="text" maxlength="80" disabled></label>
-    <div class="grid2"><label class="field"><span data-i18n="pair">Pareja / muestra</span><input id="pairId" type="text" maxlength="80" disabled></label><label class="field"><span data-i18n="role">Fracción</span><select id="role" disabled><option value="stock" data-i18n="stock">Stock</option><option value="super" data-i18n="super">Sobrenadante</option><option value="other" data-i18n="other">Otra</option></select></label></div>
-    <small data-i18n="pairHelp">Usa el mismo nombre de pareja para un stock y su sobrenadante en la misma imagen.</small>
+    <label class="field"><span data-i18n="label">Spot name</span><input id="spotLabel" type="text" maxlength="80" disabled></label>
+    <div class="grid2"><label class="field"><span data-i18n="pair">Pair / sample</span><input id="pairId" type="text" maxlength="80" disabled></label><label class="field"><span data-i18n="role">Fraction</span><select id="role" disabled><option value="stock" data-i18n="stock">Stock</option><option value="super" data-i18n="super">Supernatant</option><option value="other" data-i18n="other">Other</option></select></label></div>
+    <small data-i18n="pairHelp">Use the same pair name for one stock and its supernatant in the same image.</small>
    </div>
    <hr>
    <div class="coords" id="coords">—</div>
    <div class="metrics">
-    <div class="metric accent"><span data-i18n="net">Señal neta</span><strong id="metricNet">—</strong><small data-i18n="signalUnits">u.a. × píxel</small></div>
-    <div class="metric"><span data-i18n="area">Área</span><strong id="metricArea">—</strong><small>px</small></div>
-    <div class="metric"><span data-i18n="raw">Señal bruta</span><strong id="metricRaw">—</strong><small data-i18n="signalUnits">u.a. × píxel</small></div>
-    <div class="metric"><span data-i18n="backgroundMedian">Fondo mediano</span><strong id="metricBg">—</strong><small>u.a.</small></div>
+    <div class="metric accent"><span data-i18n="net">Net signal</span><strong id="metricNet">—</strong><small data-i18n="signalUnits">a.u. × pixel</small></div>
+    <div class="metric"><span data-i18n="area">Area</span><strong id="metricArea">—</strong><small>px</small></div>
+    <div class="metric"><span data-i18n="raw">Raw signal</span><strong id="metricRaw">—</strong><small data-i18n="signalUnits">a.u. × pixel</small></div>
+    <div class="metric"><span data-i18n="backgroundMedian">Median background</span><strong id="metricBg">—</strong><small>u.a.</small></div>
    </div>
-   <div id="selectedQC" class="qc" data-i18n="selectSpot">Selecciona una ROI para ver sus datos.</div>
+   <div id="selectedQC" class="qc" data-i18n="selectSpot">Select an ROI to see its measurements.</div>
    <hr>
-   <div class="pair-card"><h4 data-i18n="selectedPair">Comparación de la pareja</h4><div class="pairvalue"><span id="pairName">—</span><strong id="pairValue">—</strong></div><small data-i18n="apparentUnion">Unión aparente (% de reducción de señal)</small><div class="progress"><div id="pairBar"></div></div><div id="pairQC" class="subtle">—</div></div>
+   <div class="pair-card"><h4 data-i18n="selectedPair">Pair comparison</h4><div class="pairvalue"><span id="pairName">—</span><strong id="pairValue">—</strong></div><small data-i18n="apparentUnion">Apparent binding (% signal reduction)</small><div class="progress"><div id="pairBar"></div></div><div id="pairQC" class="subtle">—</div></div>
   </aside>
  </div>
  <section class="panel results">
-  <div class="sectionhead resultshead"><div><h3 data-i18n="comparison">Comparación stock / sobrenadante</h3><small data-i18n="compareSame">Las parejas se calculan dentro de la misma imagen y exposición.</small></div><div class="exports"><button id="exportXlsx" class="primary" data-i18n="excel" disabled>Exportar Excel</button><button id="exportPairs" class="secondary" data-i18n="csvPairs" disabled>CSV parejas</button><button id="exportSpots" class="secondary" data-i18n="csvSpots" disabled>CSV manchas</button></div></div>
-  <div class="table-wrap"><table id="pairTable"><thead><tr><th data-i18n="image">Imagen</th><th data-i18n="pair">Pareja / muestra</th><th data-i18n="exposureShort">Exp. (s)</th><th data-i18n="stockSignal">Stock, señal neta</th><th data-i18n="superSignal">Sobrenadante, señal neta</th><th data-i18n="residual">Residual (%)</th><th data-i18n="unionShort">Unión aparente (%)</th><th data-i18n="quality">Calidad / revisión</th></tr></thead><tbody></tbody></table></div>
-  <div id="noPairs" class="empty-table" data-i18n="noPairs">Asigna un stock y un sobrenadante a la misma pareja.</div>
+  <div class="sectionhead resultshead"><div><h3 data-i18n="comparison">Stock / supernatant comparison</h3><small data-i18n="compareSame">Pairs are evaluated within the same image and exposure.</small></div><div class="exports"><button id="exportXlsx" class="primary" data-i18n="excel" disabled>Export Excel</button><button id="exportPairs" class="secondary" data-i18n="csvPairs" disabled>Pairs CSV</button><button id="exportSpots" class="secondary" data-i18n="csvSpots" disabled>Spots CSV</button></div></div>
+  <div class="table-wrap"><table id="pairTable"><thead><tr><th data-i18n="image">Image</th><th data-i18n="pair">Pair / sample</th><th data-i18n="exposureShort">Exp. (s)</th><th data-i18n="stockSignal">Stock, net signal</th><th data-i18n="superSignal">Supernatant, net signal</th><th data-i18n="residual">Residual (%)</th><th data-i18n="unionShort">Apparent binding (%)</th><th data-i18n="quality">Quality / review</th></tr></thead><tbody></tbody></table></div>
+  <div id="noPairs" class="empty-table" data-i18n="noPairs">Assign one stock and one supernatant to the same pair.</div>
  </section>
  <section class="panel results all-spots">
-  <div class="sectionhead"><div><h3 data-i18n="measurements">Mediciones de manchas</h3><small data-i18n="clickRow">Selecciona una fila para localizar su ROI.</small></div><span id="totalSpots" class="count">0</span></div>
-  <div class="table-wrap"><table id="spotTable"><thead><tr><th data-i18n="image">Imagen</th><th data-i18n="label">Nombre</th><th data-i18n="pair">Pareja</th><th data-i18n="role">Fracción</th><th data-i18n="area">Área (px)</th><th data-i18n="raw">Señal bruta</th><th data-i18n="backgroundMedian">Fondo mediano</th><th data-i18n="net">Señal neta</th><th data-i18n="clipping">Píxeles casi al máximo (%)</th><th data-i18n="quality">Calidad / revisión</th></tr></thead><tbody></tbody></table></div>
-  <div id="noSpots" class="empty-table" data-i18n="noSpots">Todavía no hay manchas seleccionadas.</div>
+  <div class="sectionhead"><div><h3 data-i18n="measurements">Spot measurements</h3><small data-i18n="clickRow">Select a row to locate its ROI.</small></div><span id="totalSpots" class="count">0</span></div>
+  <div class="table-wrap"><table id="spotTable"><thead><tr><th data-i18n="image">Image</th><th data-i18n="label">Spot name</th><th data-i18n="pair">Pair / sample</th><th data-i18n="role">Fraction</th><th data-i18n="area">Area</th><th data-i18n="raw">Raw signal</th><th data-i18n="backgroundMedian">Median background</th><th data-i18n="net">Net signal</th><th data-i18n="clipping">Near-max pixels (%)</th><th data-i18n="quality">Quality / review</th></tr></thead><tbody></tbody></table></div>
+  <div id="noSpots" class="empty-table" data-i18n="noSpots">No spots selected yet.</div>
  </section>
- <details class="panel formula-panel"><summary data-i18n="method">Método de cálculo y limitaciones</summary><div class="method"><p data-i18n="method1">La ROI es todo el rectángulo, sin umbral ni segmentación del núcleo. Para manchas oscuras: I = 255 − G; para manchas brillantes: I = G.</p><div class="formula">S = Σ I − N × B &nbsp; | &nbsp; R = S<sub>super</sub> / S<sub>stock</sub> &nbsp; | &nbsp; U = (1 − R) × 100</div><p data-i18n="method2">N es el área en píxeles y B la mediana del fondo seleccionado. El residual y la unión no se calculan si faltan datos, la señal del stock no es positiva, el sobrenadante tiene señal negativa o existen ROIs solapadas.</p><p data-i18n="method3">Una señal más oscura o más intensa no demuestra directamente la cantidad de DNA unido. La saturación, el solapamiento de bandas y la transformación de las imágenes pueden invalidar la cuantificación. La herramienta utiliza píxeles de 8 bits decodificados por el navegador; para publicación, usa imágenes originales no saturadas, idénticas condiciones y una calibración adecuada.</p></div></details>
- <footer><span>GelQuant v0.1.0</span><span data-i18n="research">Prototipo para investigación · No validado analíticamente</span></footer>
+ <details class="panel formula-panel"><summary data-i18n="method">Calculation method and limitations</summary><div class="method"><p data-i18n="method1">The ROI is the complete rectangle, with no thresholding or core segmentation. For dark spots: I = 255 − G; for bright spots: I = G.</p><div class="formula">S = Σ I − N × B &nbsp; | &nbsp; R = S<sub>super</sub> / S<sub>stock</sub> &nbsp; | &nbsp; U = (1 − R) × 100</div><p data-i18n="method2">N is the pixel area and B the median of the selected background. Residual and apparent binding are not calculated if data are missing, stock signal is nonpositive, supernatant signal is negative, or ROIs overlap.</p><p data-i18n="method3">A darker or brighter spot does not directly establish how much DNA is bound. Clipping, overlapping bands and image transformations can invalidate quantification. The software uses browser-decoded 8-bit pixels; for publication, use non-saturated original images, identical settings and appropriate calibration.</p></div></details>
+ <footer><span data-i18n="research">Research prototype · Not analytically validated</span></footer>
 </main>
 <dialog id="guide">
- <div class="guide-head"><h2 data-i18n="guideTitle">Cómo cuantificar un gel</h2><button id="closeGuide" class="ghost" aria-label="Close">×</button></div>
+ <div class="guide-head"><h2 data-i18n="guideTitle">How to quantify a gel</h2><button id="closeGuide" class="ghost" aria-label="Close" data-i18n-aria="close">×</button></div>
  <div class="guide-content">
-   <article><canvas class="illustration" id="guide1" width="360" height="160" aria-label="Example gel image"></canvas><div><h3 data-i18n="g1title">1. Carga la imagen original</h3><p data-i18n="g1">Usa una misma imagen y exposición para cada pareja. El zoom solo cambia la visualización y no los píxeles medidos.</p></div></article>
-   <article><canvas class="illustration" id="guide2" width="360" height="160" aria-label="Select the largest spot"></canvas><div><h3 data-i18n="g2title">2. Marca la mancha más grande</h3><p data-i18n="g2">Dibuja un rectángulo que cubra toda la mancha más grande, incluyendo su señal real y evitando manchas vecinas. Esta ROI define el tamaño de todas las demás.</p></div></article>
-   <article><canvas class="illustration" id="guide3" width="360" height="160" aria-label="Identical fixed-size ROIs on all spots"></canvas><div><h3 data-i18n="g3title">3. Repite la misma ROI</h3><p data-i18n="g3">En Colocar copias, pulsa el centro de cada mancha. Todas las ROIs conservan exactamente el mismo ancho, alto y área. Para una fila regular, usa Distribuir fila y marca la última mancha. Después arrastra las ROIs para ajustarlas sin cambiar su tamaño.</p></div></article>
-   <article><canvas class="illustration" id="guide4" width="360" height="160" aria-label="Stock and supernatant matched pairs"></canvas><div><h3 data-i18n="g4title">4. Asigna stock y sobrenadante</h3><p data-i18n="g4">Asigna la misma pareja a su stock y sobrenadante, sin asumir la orientación. GelQuant calcula la señal integrada del rectángulo completo y resta el fondo. Revisa las alertas.</p></div></article>
-   <article><canvas class="illustration" id="guide5" width="360" height="160" aria-label="Example result table"></canvas><div><h3 data-i18n="g5title">5. Compara y exporta</h3><p data-i18n="g5">Consulta las señales y la reducción aparente. Exporta Excel o CSV, guarda la imagen anotada y, si quieres continuar después, guarda la sesión.</p></div></article>
-   <p class="guide-note" data-i18n="guideNote">Las ilustraciones son esquemas, no datos experimentales. El tamaño igual de la ROI es esencial; no reduzcas individualmente la ROI de las manchas débiles.</p>
- </div><div class="guide-footer"><button id="guideDone" class="primary" data-i18n="close">Cerrar</button></div>
+   <article><canvas class="illustration" id="guide1" width="360" height="160" aria-label="Example gel image" data-i18n-aria="g1title"></canvas><div><h3 data-i18n="g1title">1. Load the original image</h3><p data-i18n="g1">Use the same image and exposure for each pair. Zoom only changes the display, not the measured pixels.</p></div></article>
+   <article><canvas class="illustration" id="guide2" width="360" height="160" aria-label="Select the largest spot" data-i18n-aria="g2title"></canvas><div><h3 data-i18n="g2title">2. Mark the largest spot</h3><p data-i18n="g2">Draw a rectangle covering the entire largest spot, including its genuine signal and avoiding adjacent spots. This ROI defines the size of all other ROIs.</p></div></article>
+   <article><canvas class="illustration" id="guide3" width="360" height="160" aria-label="Identical fixed-size ROIs on all spots" data-i18n-aria="g3title"></canvas><div><h3 data-i18n="g3title">3. Repeat the same ROI</h3><p data-i18n="g3">In Place copies mode, click each spot center. Every ROI keeps exactly the same width, height and area. For regularly spaced spots, use Distribute row and mark the last spot. Then drag each ROI to adjust it without resizing.</p></div></article>
+   <article><canvas class="illustration" id="guide4" width="360" height="160" aria-label="Stock and supernatant matched pairs" data-i18n-aria="g4title"></canvas><div><h3 data-i18n="g4title">4. Assign stock and supernatant</h3><p data-i18n="g4">Assign the same pair to one stock and its supernatant, without assuming orientation. GelQuant integrates the entire rectangle and subtracts background. Review the warnings.</p></div></article>
+   <article><canvas class="illustration" id="guide5" width="360" height="160" aria-label="Example result table" data-i18n-aria="g5title"></canvas><div><h3 data-i18n="g5title">5. Compare and export</h3><p data-i18n="g5">Review the signals and apparent reduction. Export Excel or CSV, save the annotated image and save the session if you want to continue later.</p></div></article>
+   <p class="guide-note" data-i18n="guideNote">Illustrations are schematics, not experimental data. Identical ROI dimensions are essential; do not resize individual ROIs around weak spots.</p>
+ </div><div class="guide-footer"><button id="guideDone" class="primary" data-i18n="close">Close</button></div>
 </dialog>
 <script src="src/core.js"></script><script src="src/app.js"></script>
 </body></html>

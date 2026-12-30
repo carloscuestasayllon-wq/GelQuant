@@ -1,7 +1,7 @@
-/* GelQuant 0.1.0 — deterministic pixel calculations, no network dependencies. */
+/* GelQuant 0.1.1 — deterministic pixel calculations, no network dependencies. */
 (function(root,factory){const api=factory();if(typeof module==="object"&&module.exports)module.exports=api;else root.GelQuantCore=api;})(typeof globalThis!=="undefined"?globalThis:this,function(){
 "use strict";
-const VERSION="0.1.0";
+const VERSION="0.1.1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const finite=v=>typeof v==="number"&&Number.isFinite(v);
 function validRect(r,W,H){return !!r&&[r.x,r.y,r.w,r.h].every(Number.isInteger)&&r.w>0&&r.h>0&&r.x>=0&&r.y>=0&&r.x+r.w<=W&&r.y+r.h<=H;}
@@ -117,8 +117,9 @@ function nextPair(rois){
  return{pair:"",role:"other"};
 }
 function csv(rows,locale="es"){
- const sep=locale==="es"?";":",";
- const esc=v=>{if(v===null||v===undefined)return"";if(finite(v)){let s=String(v);return locale==="es"?s.replace(".",","):s;}
+ const decimalComma=["es","pt","it","fr"].includes(locale);
+ const sep=decimalComma?";":",";
+ const esc=v=>{if(v===null||v===undefined)return"";if(finite(v)){let s=String(v);return decimalComma?s.replace(".",","):s;}
  let s=String(v);if(/^[\s]*[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"';};
  return "\uFEFF"+rows.map(r=>r.map(esc).join(sep)).join("\r\n");
 }
@@ -151,7 +152,7 @@ function xlsx(sheets){
  files["_rels/.rels"]=head+'<Relationships xmlns="'+rel+'"><Relationship Id="rId1" Type="'+office+'/officeDocument" Target="xl/workbook.xml"/></Relationships>';
  files["xl/workbook.xml"]=head+'<workbook xmlns="'+ns+'" xmlns:r="'+office+'"><bookViews><workbookView/></bookViews><sheets>'+sheets.map((s,i)=>'<sheet name="'+xml(s.name.slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>';
  files["xl/_rels/workbook.xml.rels"]=head+'<Relationships xmlns="'+rel+'">'+sheets.map((s,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+office+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+office+'/styles" Target="styles.xml"/></Relationships>';
- files["xl/styles.xml"]=head+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF172538"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ files["xl/styles.xml"]=head+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF851634"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  sheets.forEach((s,i)=>files["xl/worksheets/sheet"+(i+1)+".xml"]=sheetXML(s.rows));
  return zip(files);
 }

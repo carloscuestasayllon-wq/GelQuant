@@ -1,12 +1,14 @@
-# GelQuant v0.1.0
+# GelQuant v0.1.1
 
 Aplicación de investigación para cuantificar manchas de gel y dot blots con ROI completa y geometría constante. Inspirada en el flujo de trabajo de LFQuant; no requiere servidor, dependencias externas ni conexión a internet.
 
+Esta revisión actualiza la paleta a rosa y rojo y simplifica los encabezados y amplía la interfaz a seis idiomas. El método de cuantificación no cambia.
+
 ## Abrir el programa
 
-- La descarga **GelQuant-v0.1.0.html** es independiente: ábrela con un navegador moderno.
+- La descarga **GelQuant-v0.1.1.html** es independiente: ábrela con un navegador moderno.
 - En la distribución ZIP, extrae el contenido y abre **index.html**. Para publicar en GitHub Pages, sube el contenido extraído a la raíz del repositorio (incluida la carpeta `src/`) y activa Pages para esa rama. No hay paso de compilación.
-- Pulsa **Instrucciones** para ver la guía ilustrada, en español o inglés.
+- Pulsa **Instrucciones** para ver la guía ilustrada, en inglés, español, portugués, italiano, francés o chino simplificado.
 
 ## Flujo de trabajo
 
@@ -31,7 +33,7 @@ El porcentaje solo se calcula para una pareja completa con geometría compatible
 
 ## Exportación y reproducibilidad
 
-El Excel tiene tres hojas: parejas (porcentajes), manchas (coordenadas en píxeles, geometría, fondo, intensidades y alertas) y método. Los porcentajes se guardan como números en escala 0–100; por ejemplo, 75 representa 75 %. El CSV en español usa punto y coma y coma decimal. La sesión guarda las imágenes decodificadas en PNG, geometría, nombres, ajustes y asignaciones; guárdala si quieres seguir trabajando después. La imagen anotada es solo para documentar las ROIs, no para reanalizar intensidades.
+El Excel tiene tres hojas: parejas (porcentajes), manchas (coordenadas en píxeles, geometría, fondo, intensidades y alertas) y método. Los porcentajes se guardan como números en escala 0–100; por ejemplo, 75 representa 75 %. El CSV en español, portugués, italiano y francés usa punto y coma y coma decimal; inglés y chino simplificado usan coma como separador y punto decimal. La sesión guarda las imágenes decodificadas en PNG, geometría, nombres, ajustes y asignaciones; guárdala si quieres seguir trabajando después. La imagen anotada es solo para documentar las ROIs, no para reanalizar intensidades.
 
 Para comparar imágenes, mantén resolución, exposición, condiciones de adquisición y área física equivalentes; reutilizar el tamaño en píxeles no garantiza equivalencia cuando cambia la resolución. Una cuantificación válida requiere imágenes no saturadas y una respuesta en rango lineal. La interpretación como porcentaje de unión requiere que las señales sean proporcionales a la cantidad de analito y que las cantidades, volúmenes o diluciones comparados sean equivalentes (o corregidos por separado).
 
@@ -48,6 +50,6 @@ Con Node.js 18 o posterior, ejecuta `node test.mjs` en la carpeta extraída. Pru
 
 ## English summary
 
-Load an image, draw one full rectangular reference ROI around the largest spot, place identical copies on every other spot and adjust their positions without resizing. Assign stock and supernatant to matching pair IDs, verify background and warning flags, and export the complete integrated signal, residual signal and apparent binding percentages to Excel or CSV. "Instructions" provides an illustrated English guide. The app runs offline using 8-bit browser-decoded images. Validate against experimental reference data before publication; do not use for clinical diagnosis.
+Load an image, draw one full rectangular reference ROI around the largest spot, place identical copies on every other spot and adjust their positions without resizing. Assign stock and supernatant to matching pair IDs, verify background and warning flags, and export the complete integrated signal, residual signal and apparent binding percentages to Excel or CSV. English is the default language. The illustrated guide, interface and export labels are also available in Spanish, Portuguese, Italian, French and Simplified Chinese. The app runs offline using 8-bit browser-decoded images. Validate against experimental reference data before publication; do not use for clinical diagnosis.
 
 The workbook export workflow follows LFQuant; the LFQuant MIT notice is retained in THIRD_PARTY_NOTICE.txt.

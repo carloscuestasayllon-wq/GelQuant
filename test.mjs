@@ -26,6 +26,8 @@ a=C.summarizeImage({...img,backgrounds:[{x:0,y:0,w:360,h:10}]},{...C.DEFAULTS,ba
 let bright=data.map((v,i)=>i%4===3?v:255-v);a=C.summarizeImage({...img,data:bright},{...C.DEFAULTS,polarity:"bright"});assert.equal(a.pairs[0].union,.75);
 let clip=data.slice();fill(clip,rois[0],0);a=C.summarizeImage({...img,data:clip});assert(a.spots[0].flags.includes("possible_clip"));
 assert(C.csv([["=1+2",3.5]],"es").includes("'=1+2"));assert(C.csv([["x",3.5]],"es").includes("3,5"));
+for(const lang of ["pt","it","fr"])assert(C.csv([["x",3.5]],lang).includes(";3,5"));
+for(const lang of ["en","zh"])assert(C.csv([["x",3.5]],lang).includes(",3.5"));
 let book=C.xlsx([{name:"Parejas",rows:[["Muestra","Unión (%)"],["124",75]]},{name:"Manchas",rows:[["Área","Señal"],[600,60000]]}]);const bytes=new Uint8Array(await book.arrayBuffer());
 assert.equal(bytes[0],0x50);const local=new DataView(bytes.buffer);assert.equal(local.getUint32(0,true),0x04034b50);
 assert.equal(new TextDecoder().decode(bytes.slice(30,30+local.getUint16(26,true))),"[Content_Types].xml");
